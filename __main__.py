@@ -64,9 +64,9 @@ psx=int(0);
 psy=int(0);
 v_hev=int(0);
 PI=float(3.14159265358980);
-GAMEVER=str("IlChelcciCore 47 Build(0203)");
-VERINT=int(203);
-DEBUGDATE=str("2026/10/07");
+GAMEVER=str("IlChelcciCore 48 Build(0205)");
+VERINT=int(205);
+DEBUGDATE=str("2026/11/30");
 GAMETITLE=str("IlChelcciCore engine built-in example.");
 COMPANY=str("Made by axnut123");
 COPYRIGHT=str("(C)Haoriwa 2024-2026, all rights reserved.");
@@ -831,8 +831,8 @@ class Kernel:#Code base class.
         elif carg=="ban":
           Kernel.Cout.Msg("ban: Ban a given player.")
           Kernel.Cout.Msg("- ban <userid:int>")
-        elif carg=="unban":
-          Kernel.Cout.Msg("unban: Unban a given player")
+        elif carg=="unban" or carg=="pardon":
+          Kernel.Cout.Msg("unban: Unban a given player. Also called \"pardon\".")
           Kernel.Cout.Msg("- unban <userid:int>")
         elif carg=="op":
           Kernel.Cout.Msg("op: Set a user to operator.")
@@ -1263,6 +1263,7 @@ class Kernel:#Code base class.
     return optp
 class ConHost:#in-game console class.
   stop=False
+  lasttext=""
   def __init__(self):pass
   @staticmethod
   def stopConsole():#built-in function. for quit console.
@@ -1279,6 +1280,7 @@ class ConHost:#in-game console class.
   def queueText(inputs):#built-in function. for input lines.
     global queuetexts
     if inputs == "enter":
+      ConHost.lasttext=queuetexts
       ConHost.pushText(queuetexts)
       queuetexts=""
       return 0
@@ -1287,6 +1289,10 @@ class ConHost:#in-game console class.
       return 0
     elif inputs=="esc":
       ConHost.stopConsole()
+      return 0
+    elif inputs=="up":
+      queuetexts=""
+      queuetexts=ConHost.lasttext
       return 0
     queuetexts=queuetexts+str(inputs)
   @staticmethod
