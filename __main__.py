@@ -64,9 +64,9 @@ psx=int(0);
 psy=int(0);
 v_hev=int(0);
 PI=float(3.14159265358980);
-GAMEVER=str("IlChelcciCore 48 Build(0205)");
-VERINT=int(205);
-DEBUGDATE=str("2026/11/30");
+GAMEVER=str("IlChelcciCore 48 Build(0206)");
+VERINT=int(206);
+DEBUGDATE=str("2026/12/09");
 GAMETITLE=str("IlChelcciCore engine built-in example.");
 COMPANY=str("Made by axnut123");
 COPYRIGHT=str("(C)Haoriwa 2024-2026, all rights reserved.");
@@ -99,6 +99,8 @@ runprgm=str("");
 released=int(0);
 totalmem=int(0);
 sessionid=int(0);
+conenbg=bool(True);
+conenb=bool(True);
 gcenb=None;
 banned=int(0);
 newuser=int(0);
@@ -236,7 +238,7 @@ class Kernel:#Code base class.
       return True
   @staticmethod
   def SaveCfg(modeR=False,doNotSavePerm=False):#built-in function, saving cfg variable to nspire document.
-    global userid,arogmmd,ignoreverchk,scrgeometx,scrgeomety,scrgeometmx,scrgeometmy,gcthresholdint,autoloadmod,langtype,dev,dr,usemod,novid,modamount,erxt,openingtype,gcenb,showbar
+    global conenbg,conenb,userid,arogmmd,ignoreverchk,scrgeometx,scrgeomety,scrgeometmx,scrgeometmy,gcthresholdint,autoloadmod,langtype,dev,dr,usemod,novid,modamount,erxt,openingtype,gcenb,showbar
     r=""
     suserid=str(userid)
     try:
@@ -277,6 +279,10 @@ class Kernel:#Code base class.
       else:IO.Save(True,r+"autoloadmod"+suserid,0)
       if dev:IO.Save(True,r+"dev"+suserid,1)
       else:IO.Save(True,r+"dev"+suserid,0)
+      if conenb:IO.Save(True,r+"conenb"+suserid,1)
+      else:IO.Save(True,r+"conenb"+suserid,0)
+      if conenbg:IO.Save(True,r+"conenbg"+suserid,1)
+      else:IO.Save(True,r+"conenbg"+suserid,0)
       if dr:IO.Save(True,r+"dr"+suserid,1)
       else:IO.Save(True,r+"dr"+suserid,0)
       if usemod:IO.Save(True,r+"usemod"+suserid,1)
@@ -291,7 +297,7 @@ class Kernel:#Code base class.
       return -1
   @staticmethod
   def Init(inittp,modeR=0):#built-in function.for init cfgs or other files engine needed.
-    global userid,showbar,ignoreverchk,permissionlvl,arogmmd,gcenb,scrgeomety,scrgeometx,scrgeometmx,scrgeometmy,autoloadmod,gcthresholdint,dev,dr,novid,langtype,usemod,modamount,erxt,mod,released,openingtype
+    global conenbg,conenb,userid,showbar,ignoreverchk,permissionlvl,arogmmd,gcenb,scrgeomety,scrgeometx,scrgeometmx,scrgeometmy,autoloadmod,gcthresholdint,dev,dr,novid,langtype,usemod,modamount,erxt,mod,released,openingtype
     suserid=str(userid)
     r=""
     permissionlvl=int(IO.Load(True,"permlvl"+suserid))
@@ -319,8 +325,12 @@ class Kernel:#Code base class.
         scrgeometmy=IO.Load(True,r+"scgmy"+suserid)
         modamount=IO.Load(True,r+"modamount"+suserid)
         gcthresholdint=IO.Load(True,r+"gcthint"+suserid)
+        cfg9=IO.Load(True,r+"conenb"+suserid)
         if cfg0==1:gcenb=True
         else:gcenb=False
+        cfg10=IO.Load(True,r+"conenbg"+suserid)
+        if cfg10==1:conenbg=True
+        else:conenbg=False
         if cfg1==1:novid=True
         else:novid=False
         if cfg2==1:dev=True
@@ -341,7 +351,9 @@ class Kernel:#Code base class.
         else:ignoreverchk=False
         if cfg8==1:showbar=True
         else:showbar=False
-        del cfg0,cfg1,cfg2,cfg3,cfg4,cfg5,cfg6,cfg7,cfg8
+        if cfg9==1:conenb=True
+        else:conenb=False
+        del cfg0,cfg1,cfg2,cfg3,cfg4,cfg5,cfg6,cfg7,cfg8,cfg9,cfg10
         if autoloadmod or arogmmd:Kernel._ModHandler(2)
         gc.threshold(gcthresholdint)
         Kernel.GetTotalMem()
@@ -589,7 +601,7 @@ class Kernel:#Code base class.
     return 0
   @staticmethod
   def _Console():#built-in function,for console.
-    global arogmmd,runprgm,scrgeometx,scrgeomety,scrgeometmx,scrgeometmy,ingamemod,modscripts,usemod,vtk,erxt,novid,mod,dev,dr,langtype,usemod,modamount,autoloadmod,gcthresholdint,kingignores,released,GAMEVER,DEBUGDATE,GAMETITLE,openingtype,COMPANY,COPYRIGHT,permissionlvl,ignoreverchk
+    global conenb,conenbg,arogmmd,runprgm,scrgeometx,scrgeomety,scrgeometmx,scrgeometmy,ingamemod,modscripts,usemod,vtk,erxt,novid,mod,dev,dr,langtype,usemod,modamount,autoloadmod,gcthresholdint,kingignores,released,GAMEVER,DEBUGDATE,GAMETITLE,openingtype,COMPANY,COPYRIGHT,permissionlvl,ignoreverchk
     Kernel.Cout.Preload("Console is created because game is in debug state.")
     Kernel.Cout.Console("Welcome to ILCC console!\nTo get help, type help <page(1-8)>.")
     gc.collect()
@@ -657,6 +669,10 @@ class Kernel:#Code base class.
         del cname,delv
       elif "togglegcstate" in g and permissionlvl>=4 and g.index("togglegcstate")==0:
         Kernel.ToggleGcState()
+      elif "console"in g and permissionlvl>=4 and g.index("console")==0:
+        Kernel.ReverseGivenVar("conenb",True)
+      elif "gconsole"in g and permissionlvl>=4 and g.index("gconsole")==0:
+        Kernel.ReverseGivenVar("conenbg",True)
       elif "setlang" in g and permissionlvl>=1 and g.index("setlang")==0:
         try:
           cname,carg=g
@@ -704,7 +720,7 @@ class Kernel:#Code base class.
         elif carg=="5":Kernel.Cout.Msg("IlChelcciCore engine help page 5:\nconvar:change a global var.\ngetvar:get a value from a var.\ndelvar:delete a provided var.\nsetopening:allocate a new opening type.\ntogglegcstate:toggle gc state to True or False.\ngc:trigger garbage collect.\nautorunoutgamemod:toggles when game is\nreleased automatically run out game mod.\nme:get current user ID and current permission level.")
         elif carg=="6":Kernel.Cout.Msg("IlChelcciCore engine help page 6:\nsay:say a string.\nignoreverchkonmod:toggle mod version check.\nsetapptitle:set a new app title.\ntogglebar:toggles title bar.\nban:ban an user by userid.\nunban:unban an user by userid.\nop:give an user op permission.\ndeop:remove an user's op permission.\nuser:check an user's permission level.")
         elif carg=="7":Kernel.Cout.Msg("IlChelcciCore engine help page 7:\nisbanned:check ban state of given user ID.\npardon:same as unban.\nperm:set an user's permission level manually.\nconnvar:change a Nspire var.\ngetnvar:get a Nspire var.\nwarn:issue a warn to player.\nunwarn:cancel warn to player\nwarns:check player's warning.\nsetautobanthreshold:set how many warns to auto ban.")
-        elif carg=="8":Kernel.Cout.Msg("IlChelcciCore engine help page 8:\ngetautobanthreshold:get current auto ban threshold.\nexecf:execute a python file.\ngroup:show groups info.\nlogout:logout and stop game instance.\nrmuser:remove an user's permission without warning.")
+        elif carg=="8":Kernel.Cout.Msg("IlChelcciCore engine help page 8:\ngetautobanthreshold:get current auto ban threshold.\nexecf:execute a python file.\ngroup:show groups info.\nlogout:logout and stop game instance.\nrmuser:remove an user's permission without warning.\nconsole:toggle gui console for game.")
         elif carg=="help":
           Kernel.Cout.Msg("help: Get command help or list avaliable commands.")
           Kernel.Cout.Msg("- help <page:int|command:str>")
@@ -732,6 +748,10 @@ class Kernel:#Code base class.
         elif carg=="cls" or carg=="clr" or carg=="clear":
           Kernel.Cout.Msg("cls: Clear console.")
           Kernel.Cout.Msg("- cls")
+        elif carg=="console":
+          Kernel.Cout.Msg("console: Toggle gui console for game.\n- console")
+        elif carg=="gconsole":
+          Kernel.Cout.Msg("gconsole: Toggle gui console globally for game.\n- gconsole")
         elif carg=="loadgame":
           Kernel.Cout.Msg("loadgame: Load saved data to current runtime.")
           Kernel.Cout.Msg("- loadgame")
@@ -1141,7 +1161,7 @@ class Kernel:#Code base class.
         Kernel.Cout.Msg("novid:"+str(novid)+" | log output on screen draw:"+str(dr))
         Kernel.Cout.Msg("dev:"+str(dev)+" | lang:"+str(ActionUI.DispLanguage("lang")))
         Kernel.Cout.Msg("use mod:"+str(usemod)+" | mod amounts:"+str(modamount))
-        Kernel.Cout.Msg("auto load mod:"+str(autoloadmod))
+        Kernel.Cout.Msg("auto load mod:"+str(autoloadmod)+" | console enabled(local, global):"+str(conenb)+","+str(conenbg))
         Kernel.Cout.Msg("Resolution:"+str(scrgeometx)+","+str(scrgeomety)+","+str(scrgeometmx)+","+str(scrgeometmy))
         Kernel.Cout.Msg("Permission level:%s."%(permissionlvl)+" | show bar:%s."%(Kernel.GetVar("showbar")))
       elif "forceexitonerror"in g and permissionlvl>=3 and g.index("forceexitonerror")==0:
@@ -1366,7 +1386,7 @@ class ConHost:#in-game console class.
     global id,pushedtext,keydown
     use_buffer()
     while True:
-      if ConHost.stop is True:
+      if ConHost.stop is True or Kernel.GetVar("conenb") is False:
         ConHost.stop=False
         return 0
       Kernel.ReadKeyDown()
@@ -2144,6 +2164,7 @@ class ActionUI:#UI class.
     langdict1={
     "plterr":"This engine cannot run on your system.",
     "liberr":"The engine failed to start.",
+    "console":"Is console enabled.",
     "reqmis":"Required dependencies are missing.",
     "supsys":"Supported platform:hh,ios,dt. your platform:",
     "prsesc":"Press esc to quit.",
@@ -2238,6 +2259,7 @@ class ActionUI:#UI class.
     "titcons":"按var来呼出控制台",
     "set":"tab:设置",
     "savecfg":"s:保存设置",
+    "console":"启动控制台",
     "dbdate":"测试日期:",
     "dr":"当屏幕更新时输出",
     "dev":"开发者模式",
@@ -2454,8 +2476,10 @@ class ActionUI:#UI class.
       else:set_color(250,250,250)
       ActionUI.CheckBox(10,125,erxt);draw_text(30,140,"e:"+str(ActionUI.DispLanguage("erxt")))
       ActionUI.CheckBox(10,145,gcenb);draw_text(30,160,"f:%s (%s)"%(ActionUI.DispLanguage("gcisenb"),ActionUI.DispLanguage("dangerset")));set_color(250,250,250)
-      draw_text(10,180,str(ActionUI.DispLanguage("savecfg")))
-      draw_text(10,200,str(ActionUI.DispLanguage("escres")))
+      if Kernel.GetVar("conenbg") is False:set_color(190,190,190)
+      else:set_color(250,250,250)
+      ActionUI.CheckBox(10,165,Kernel.GetVar("conenb"));draw_text(30,180,"g:%s"%(ActionUI.DispLanguage("console")));set_color(250,250,250)
+      draw_text(10,200,str(ActionUI.DispLanguage("savecfg"))+" | "+ActionUI.DispLanguage("escres"))
     elif wintp=="kickscr":
       set_color(50,0,0)
       fill_rect(0,0,500,300)
@@ -2997,7 +3021,7 @@ class Prgm:#program class.
   @staticmethod
   def Main():#main function.It's a very standard template for engine.
     StdUtil.InMenu(True)
-    global userid,ingamemod,released,erxt,modscripts,langtype,mapslt,dev,dr,emptysave,psx,v_live,v_hev,psy,weapon_crb,debugs,v_hev,weapon_pcn,weapon_pst,weapon_357,wpnslt,ammo357,ammo9,inclip9,inclip357,item_suit,usemod,plspd,plw,plh,plr,plg,plb,kingignores,keydown,permissionlvl
+    global conenb,conenbguserid,ingamemod,released,erxt,modscripts,langtype,mapslt,dev,dr,emptysave,psx,v_live,v_hev,psy,weapon_crb,debugs,v_hev,weapon_pcn,weapon_pst,weapon_357,wpnslt,ammo357,ammo9,inclip9,inclip357,item_suit,usemod,plspd,plw,plh,plr,plg,plb,kingignores,keydown,permissionlvl
     suserid=str(userid)
     StdUtil.ConsoleLog(4)
     while True:#game logic loop.
@@ -3087,6 +3111,7 @@ class Prgm:#program class.
                 if erxt==1:erxt=0
                 else:erxt=1
               elif keydown=="f" and dev:Kernel.ToggleGcState()
+              elif keydown=="g" and Kernel.GetVar("conenbg") is True:Kernel.ReverseGivenVar("conenb")
               elif keydown=="s":
                 Kernel.SaveCfg()
               elif keydown=="var":
@@ -3322,6 +3347,7 @@ class Prgm:#program class.
                         if erxt==1:erxt=0
                         else:erxt=1
                       elif keydown=="f" and dev:Kernel.ToggleGcState()
+                      elif keydown=="g" and Kernel.GetVar("conenbg") is True:Kernel.ReverseGivenVar("conenb")
                       elif keydown=="s":
                         Kernel.SaveCfg()
                       elif keydown=="var":
