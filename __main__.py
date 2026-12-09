@@ -2164,7 +2164,7 @@ class ActionUI:#UI class.
     langdict1={
     "plterr":"This engine cannot run on your system.",
     "liberr":"The engine failed to start.",
-    "console":"Is console enabled.",
+    "console":"Is console enabled",
     "reqmis":"Required dependencies are missing.",
     "supsys":"Supported platform:hh,ios,dt. your platform:",
     "prsesc":"Press esc to quit.",
@@ -3021,7 +3021,7 @@ class Prgm:#program class.
   @staticmethod
   def Main():#main function.It's a very standard template for engine.
     StdUtil.InMenu(True)
-    global conenb,conenbguserid,ingamemod,released,erxt,modscripts,langtype,mapslt,dev,dr,emptysave,psx,v_live,v_hev,psy,weapon_crb,debugs,v_hev,weapon_pcn,weapon_pst,weapon_357,wpnslt,ammo357,ammo9,inclip9,inclip357,item_suit,usemod,plspd,plw,plh,plr,plg,plb,kingignores,keydown,permissionlvl
+    global conenb,conenbg,userid,ingamemod,released,erxt,modscripts,langtype,mapslt,dev,dr,emptysave,psx,v_live,v_hev,psy,weapon_crb,debugs,v_hev,weapon_pcn,weapon_pst,weapon_357,wpnslt,ammo357,ammo9,inclip9,inclip357,item_suit,usemod,plspd,plw,plh,plr,plg,plb,kingignores,keydown,permissionlvl
     suserid=str(userid)
     StdUtil.ConsoleLog(4)
     while True:#game logic loop.
